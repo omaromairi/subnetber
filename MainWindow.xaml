@@ -1,0 +1,265 @@
+<!-- Hovedvindue for Subnet Calculator programmet -->
+<Window x:Class="SubnetCalculator.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Subnet Calculator" 
+        Height="700" 
+        Width="800"
+        WindowStartupLocation="CenterScreen"
+        Background="#f5f5f5"
+        FontFamily="Segoe UI">
+    
+    <!-- Hoved Grid layout med 4 rækker -->
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>  <!-- Header sektion -->
+            <RowDefinition Height="Auto"/>  <!-- Input sektion -->
+            <RowDefinition Height="*"/>     <!-- Resultater sektion (tager resten af pladsen) -->
+            <RowDefinition Height="Auto"/>  <!-- Footer sektion -->
+        </Grid.RowDefinitions>
+
+        <!-- Loading Screen - vises når programmet starter -->
+        <Grid x:Name="LoadingScreen" Grid.RowSpan="4" Background="#1a202c" Visibility="Visible">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>     <!-- Top spacing -->
+                <RowDefinition Height="Auto"/>  <!-- Loading content -->
+                <RowDefinition Height="*"/>     <!-- Bottom spacing -->
+            </Grid.RowDefinitions>
+            
+            <!-- Loading Content -->
+            <StackPanel Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <!-- Loading Animation - roterende cirkel -->
+                <Border Width="80" Height="80" BorderBrush="#3b82f6" BorderThickness="3" 
+                        CornerRadius="40" HorizontalAlignment="Center" Margin="0,0,0,30">
+                    <Border.RenderTransform>
+                        <!-- Rotations transform for animation -->
+                        <RotateTransform x:Name="LoadingRotate" CenterX="40" CenterY="40"/>
+                    </Border.RenderTransform>
+                    <Border.Triggers>
+                        <!-- Animation trigger når elementet loader -->
+                        <EventTrigger RoutedEvent="Loaded">
+                            <BeginStoryboard>
+                                <Storyboard RepeatBehavior="Forever">
+                                    <!-- Rotations animation fra 0 til 360 grader over 2 sekunder -->
+                                    <DoubleAnimation Storyboard.TargetName="LoadingRotate"
+                                                   Storyboard.TargetProperty="Angle"
+                                                   From="0" To="360" Duration="0:0:2"/>
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </EventTrigger>
+                    </Border.Triggers>
+                </Border>
+                
+                <!-- Loading Text -->
+                <TextBlock Text="Indlæser..." 
+                          FontSize="20" FontWeight="Bold" 
+                          Foreground="#3b82f6" HorizontalAlignment="Center"
+                          Margin="0,0,0,5"/>
+                
+                <!-- Author Text -->
+                <TextBlock Text="Omar Ghazal Omairi" 
+                          FontSize="22" FontWeight="Bold" 
+                          Foreground="#ffffff" HorizontalAlignment="Center"
+                          Margin="0,0,0,5"/>
+                
+                <!-- Project Text -->
+                <TextBlock Text="Subnet Calculator" 
+                          FontSize="16" FontWeight="SemiBold" 
+                          Foreground="#94a3b8" HorizontalAlignment="Center"
+                          Margin="0,0,0,10"/>
+                
+                <!-- Version -->
+                <TextBlock Text="v1.0 - 2025" 
+                          FontSize="12" FontWeight="Normal" 
+                          Foreground="#64748b" HorizontalAlignment="Center"
+                          Margin="0,0,0,20"/>
+                
+                <!-- Progress Bar - viser loading fremskridt -->
+                <ProgressBar x:Name="LoadingProgressBar" 
+                            Width="200" Height="4" 
+                            Background="#374151" 
+                            Foreground="#3b82f6"
+                            HorizontalAlignment="Center"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Header sektion med logo og titel -->
+        <StackPanel Grid.Row="0" 
+                    HorizontalAlignment="Center" 
+                    Margin="20,20,20,10">
+            <!-- Logo billede -->
+            <Image Source="https://imaddaher.dk/wp-content/uploads/2025/03/Artboard-1.png" 
+                   Height="60" 
+                   Width="200" 
+                   Stretch="Uniform"/>
+            <!-- Hovedtitel -->
+            <TextBlock Text="Subnet Calculator" 
+                       FontSize="28" 
+                       FontWeight="Bold" 
+                       Foreground="#333" 
+                       HorizontalAlignment="Center" 
+                       Margin="0,10,0,0"/>
+            <!-- Undertitel med beskrivelse -->
+            <TextBlock Text="Beregn netværksadresse, broadcast og konverter til binær" 
+                       FontSize="14" 
+                       Foreground="#666" 
+                       HorizontalAlignment="Center" 
+                       Margin="0,5,0,0"/>
+        </StackPanel>
+
+        <!-- Input sektion - hvor brugeren indtaster IP og CIDR -->
+        <Border Grid.Row="1" 
+                Style="{StaticResource ResultCard}" 
+                Margin="20,10,20,20">
+            <StackPanel>
+                <!-- Sektion titel -->
+                <TextBlock Text="Indtast IP-adresse og subnetmaske" 
+                           FontSize="18" 
+                           FontWeight="SemiBold" 
+                           Foreground="#333" 
+                           Margin="0,0,0,15"/>
+
+                <!-- Spil knapper -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,10">
+                    <Button x:Name="PlayToresButton"
+                            Content="Spil TORES"
+                            Style="{StaticResource ModernButton}"
+                            Margin="0,0,10,0"
+                            Click="PlayToresButton_Click"/>
+                    <Button x:Name="PlayAlsoButton"
+                            Content="Spil også"
+                            Style="{StaticResource ModernButton}"
+                            Click="PlayAlsoButton_Click"/>
+                </StackPanel>
+
+                <!-- Grid layout for input felter -->
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>      <!-- IP-adresse felt -->
+                        <ColumnDefinition Width="Auto"/>   <!-- "/" separator -->
+                        <ColumnDefinition Width="*"/>      <!-- CIDR felt -->
+                        <ColumnDefinition Width="Auto"/>   <!-- Beregn knap -->
+                    </Grid.ColumnDefinitions>
+
+                    <!-- IP-adresse input felt -->
+                    <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                        <Label Content="IP-adresse:" 
+                               FontSize="14" 
+                               FontWeight="SemiBold" 
+                               Foreground="#333"/>
+                        <TextBox x:Name="IpAddressTextBox" 
+                                 Style="{StaticResource ModernTextBox}" 
+                                 Text="192.168.1.10" 
+                                 ToolTip="Indtast IP-adresse (fx 192.168.1.10)"/>
+                    </StackPanel>
+
+                    <!-- Separator mellem IP og CIDR -->
+                    <TextBlock Grid.Column="1" 
+                               Text="/" 
+                               FontSize="24" 
+                               FontWeight="Bold" 
+                               VerticalAlignment="Bottom" 
+                               Margin="10,0" 
+                               Foreground="#333"/>
+
+                    <!-- CIDR notation input felt -->
+                    <StackPanel Grid.Column="2" Margin="10,0,0,0">
+                        <Label Content="Subnetmaske (CIDR):" 
+                               FontSize="14" 
+                               FontWeight="SemiBold" 
+                               Foreground="#333"/>
+                        <TextBox x:Name="CidrTextBox" 
+                                 Style="{StaticResource ModernTextBox}" 
+                                 Text="24" 
+                                 Width="60" 
+                                 HorizontalAlignment="Left" 
+                                 ToolTip="Indtast CIDR notation (fx 24)"/>
+                    </StackPanel>
+
+                    <!-- Beregn knap - starter beregningen -->
+                    <Button Grid.Column="3" 
+                            x:Name="CalculateButton" 
+                            Content="Beregn" 
+                            Style="{StaticResource ModernButton}" 
+                            Margin="20,0,0,0" 
+                            VerticalAlignment="Bottom" 
+                            Click="CalculateButton_Click"/>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- Resultater sektion - viser alle beregnede værdier -->
+        <ScrollViewer Grid.Row="2" 
+                      VerticalScrollBarVisibility="Auto" 
+                      Margin="20,0,20,20">
+            <StackPanel x:Name="ResultsPanel">
+                <!-- Netværksadresse resultat -->
+                <Border Style="{StaticResource ResultCard}">
+                    <StackPanel>
+                        <Label Content="🌐 Netværksadresse" 
+                               Style="{StaticResource ResultLabel}"/>
+                        <TextBlock x:Name="NetworkAddressText" 
+                                   Style="{StaticResource ResultValue}" 
+                                   Text="Indtast IP og CIDR for at beregne"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Broadcastadresse resultat -->
+                <Border Style="{StaticResource ResultCard}">
+                    <StackPanel>
+                        <Label Content="📡 Broadcastadresse" 
+                               Style="{StaticResource ResultLabel}"/>
+                        <TextBlock x:Name="BroadcastAddressText" 
+                                   Style="{StaticResource ResultValue}" 
+                                   Text="Indtast IP og CIDR for at beregne"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Antal hosts resultat -->
+                <Border Style="{StaticResource ResultCard}">
+                    <StackPanel>
+                        <Label Content="👥 Antal hosts" 
+                               Style="{StaticResource ResultLabel}"/>
+                        <TextBlock x:Name="HostCountText" 
+                                   Style="{StaticResource ResultValue}" 
+                                   Text="Indtast IP og CIDR for at beregne"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Binær konvertering resultat -->
+                <Border Style="{StaticResource ResultCard}">
+                    <StackPanel>
+                        <Label Content="🔢 Binær konvertering" 
+                               Style="{StaticResource ResultLabel}"/>
+                        <TextBlock x:Name="BinaryConversionText" 
+                                   Style="{StaticResource ResultValue}" 
+                                   Text="Indtast IP og CIDR for at beregne"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Subnetmaske i binær resultat -->
+                <Border Style="{StaticResource ResultCard}">
+                    <StackPanel>
+                        <Label Content="🎯 Subnetmaske (binær)" 
+                               Style="{StaticResource ResultLabel}"/>
+                        <TextBlock x:Name="SubnetMaskBinaryText" 
+                                   Style="{StaticResource ResultValue}" 
+                                   Text="Indtast IP og CIDR for at beregne"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Footer sektion med forfatter information -->
+        <Border Grid.Row="3" 
+                Background="#333" 
+                Padding="20,10">
+            <TextBlock Text="Made with ❤️ af Omar" 
+                       FontSize="14" 
+                       Foreground="White" 
+                       HorizontalAlignment="Center" 
+                       FontFamily="Segoe UI"/>
+        </Border>
+    </Grid>
+</Window>
+
